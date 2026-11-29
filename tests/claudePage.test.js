@@ -3,42 +3,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import "../src/core.js";
 import "../src/claudePage.js";
+import { FakeDataTransfer, FakeClipboardEvent, emulateEditorPaste } from "./helpers.js";
 
 const QB = globalThis.QuoteBar;
 const fixture = readFileSync(resolve(process.cwd(), "tests/fixtures/session.html"), "utf8");
-
-// Minimal stand-ins for browser clipboard classes jsdom does not provide.
-class FakeDataTransfer {
-  constructor() { this.store = {}; }
-  setData(type, v) { this.store[type] = v; }
-  getData(type) { return this.store[type] ?? ""; }
-}
-class FakeClipboardEvent extends Event {
-  constructor(type, init = {}) { super(type, init); this.clipboardData = init.clipboardData ?? null; }
-}
-
-// Emulates how a ProseMirror editor applies a pasted run of <p> elements at the end of the doc:
-// the first pasted paragraph joins the paragraph the caret is in, the rest are appended.
-function emulateEditorPaste(el) {
-  const seen = [];
-  el.addEventListener("paste", (e) => {
-    const html = e.clipboardData.getData("text/html");
-    seen.push({ html, plain: e.clipboardData.getData("text/plain") });
-    e.preventDefault();
-    const tmp = document.createElement("div");
-    tmp.innerHTML = html;
-    const pasted = [...tmp.querySelectorAll("p")].map((p) => p.textContent);
-    const last = el.lastElementChild;
-    last.querySelector("br")?.remove();
-    last.textContent += pasted[0];
-    for (const t of pasted.slice(1)) {
-      const p = document.createElement("p");
-      p.textContent = t;
-      el.appendChild(p);
-    }
-  });
-  return seen;
-}
 
 beforeEach(() => {
   document.body.innerHTML = fixture;

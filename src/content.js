@@ -1,1 +1,137 @@
 "use strict";
+// Wiring: watches selections on claude.ai/code session pages, places the menu and runs actions.
+(() => {
+  const QB = (globalThis.QuoteBar ??= {});
+  const NOTE = "Couldn't find the message box. Quote copied to clipboard.";
+
+  let teardown = null;
+
+  QB.start = (win = window) => {
+    if (teardown) teardown();
+    const doc = win.document;
+    const listeners = [];
+    const on = (target, type, fn, opts) => {
+      if (!target) return;
+      target.addEventListener(type, fn, opts);
+      listeners.push(() => target.removeEventListener(type, fn, opts));
+    };
+
+    let selectedText = "";
+    const menu = QB.createMenu({ onAction: (id) => run(id) });
+
+    const isEditable = (el) =>
+      !!el &&
+      (el.isContentEditable ||
+        !!el.closest?.('[contenteditable]:not([contenteditable="false"])') ||
+        el instanceof win.HTMLTextAreaElement ||
+        el instanceof win.HTMLInputElement);
+
+    // 001-R1, R2, R3: the current selection, if the menu should be offered for it.
+    function qualifyingSelection() {
+      if (!QB.isSessionUrl(win.location.href)) return null;
+      const sel = doc.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+      const text = sel.toString();
+      if (!text.trim()) return null;
+      const range = sel.getRangeAt(0);
+      const conv = QB.findConversation(doc);
+      if (!conv) return null;
+      const { startContainer: a, endContainer: b } = range;
+      if (!a.isConnected || !b.isConnected || !conv.contains(a) || !conv.contains(b)) return null;
+      const box = QB.findComposer(doc);
+      if (box && (box.contains(a) || box.contains(b))) return null;
+      return { range, text, conv };
+    }
+
+    function viewport() {
+      const vv = win.visualViewport;
+      return vv
+        ? { x: vv.offsetLeft, y: vv.offsetTop, width: vv.width, height: vv.height }
+        : { x: 0, y: 0, width: doc.documentElement.clientWidth || win.innerWidth, height: win.innerHeight };
+    }
+
+    // 001-R10, R11
+    function place() {
+      try {
+        const q = qualifyingSelection();
+        if (!q) return menu.hide();
+        selectedText = q.text;
+        const area = QB.visibleArea({ viewport: viewport(), conversationRect: q.conv.getBoundingClientRect() });
+        const maxWidth = Math.max(120, area.right - area.left);
+        const menuSize = menu.measure(maxWidth);
+        const p = QB.computePlacement({ rects: q.range.getClientRects(), menuSize, area });
+        if (!p) return menu.hide();
+        menu.show({ ...p, maxWidth, dark: QB.isDarkColor(win.getComputedStyle(doc.body).backgroundColor) });
+      } catch {
+        menu.hide(); // RF4: a selection torn out by a re-render must never break the page
+      }
+    }
+    const placeSoon = () => win.setTimeout(place, 0);
+
+    // 001-R5..R8, R14
+    async function run(id) {
+      const block = QB.buildBlock(id, selectedText);
+      const box = QB.findComposer(doc);
+      let ok = false;
+      if (box) {
+        try {
+          ok = await QB.insertAtEnd(box, block);
+        } catch {
+          ok = false;
+        }
+      }
+      if (ok) {
+        menu.hide(); // the page selection is now the caret in the message box (001-R6)
+        return;
+      }
+      win.navigator.clipboard?.writeText(block).catch(() => {});
+      menu.note(NOTE);
+    }
+
+    const fromMenu = (e) => e.composedPath?.().includes(menu.host);
+
+    on(doc, "mouseup", (e) => { if (!fromMenu(e)) placeSoon(); });
+    on(doc, "touchend", (e) => { if (!fromMenu(e)) placeSoon(); });
+    on(doc, "keyup", (e) => { if (e.shiftKey || String(e.key).startsWith("Arrow")) placeSoon(); });
+    on(doc, "selectionchange", () => { if (menu.isOpen() && !qualifyingSelection()) menu.hide(); });
+    const follow = () => { if (menu.isOpen() || qualifyingSelection()) place(); };
+    on(doc, "scroll", follow, { capture: true, passive: true });
+    on(win, "resize", follow);
+    on(win.visualViewport, "resize", follow);
+    on(win.visualViewport, "scroll", follow);
+
+    // 001-R9
+    on(
+      win,
+      "keydown",
+      (e) => {
+        if (!menu.isOpen() || isEditable(doc.activeElement)) return;
+        const cmd = QB.keyToCommand(e);
+        if (!cmd) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (cmd === "close") {
+          menu.hide();
+          doc.getSelection()?.removeAllRanges();
+          return;
+        }
+        menu.flash(cmd);
+        run(cmd);
+      },
+      { capture: true },
+    );
+
+    teardown = () => {
+      listeners.forEach((off) => off());
+      menu.host.remove();
+      teardown = null;
+    };
+    return { menu, place };
+  };
+
+  QB.stop = () => {
+    if (teardown) teardown();
+  };
+
+  if (globalThis.chrome?.runtime?.id) QB.start(window);
+})();
