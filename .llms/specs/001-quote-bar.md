@@ -1,6 +1,6 @@
 # 001: Quote bar for claude.ai/code sessions
 
-**Status:** draft
+**Status:** active
 **Date:** 2026-11-29
 **Supersedes:** none
 
