@@ -33,3 +33,19 @@ return placeholder;</code></pre>
     <div contenteditable="true" role="textbox" aria-multiline="true" data-cds="Editor" data-testid="code-prompt-input" data-message-box="" aria-label="Prompt" class="tiptap ProseMirror" tabindex="0" style="white-space: break-spaces;"><p class="is-empty is-editor-empty"><br class="ProseMirror-trailingBreak"></p></div>
   </div>
 </main>
+<!-- Side chat pane. Its real hooks could not be read (2026-11-29); this assumes it reuses the
+     transcript component and has its own editor, which 001-D9 relies on. -->
+<aside id="side-pane" aria-label="Side chat">
+  <div data-testid="epitaxy-virtual-transcript" style="overflow-y: auto; height: 400px;">
+    <div role="feed" aria-label="Chat messages">
+      <div role="article" aria-label="Message 1">
+        <div data-cds="AssistantMessage" data-testid="assistant-message" data-is-streaming="false">
+          <p id="side-text">Placeholder side chat answer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="side-composer-box">
+    <div contenteditable="true" role="textbox" data-cds="Editor" data-message-box="" aria-label="Prompt" class="tiptap ProseMirror" tabindex="0"><p class="is-empty is-editor-empty"><br class="ProseMirror-trailingBreak"></p></div>
+  </div>
+</aside>

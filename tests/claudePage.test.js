@@ -39,8 +39,29 @@ describe("finding page parts", () => {
     expect(conv.contains(box)).toBe(false);
   });
   it("001-R14: returns null when the message box is gone", () => {
-    document.querySelector('[data-testid="code-prompt-input"]').remove();
+    document.querySelectorAll("[data-message-box]").forEach((n) => n.remove());
     expect(QB.findComposer(document)).toBe(null);
+  });
+});
+
+describe("panes (side chat)", () => {
+  const side = () => document.querySelector("#side-pane [data-message-box]");
+  const main = () => document.querySelector('[data-testid="code-prompt-input"]');
+  it("001-R18: conversationFor finds the message list a node is in", () => {
+    const mainConv = QB.conversationFor(document.getElementById("assistant-text").firstChild);
+    const sideConv = QB.conversationFor(document.getElementById("side-text").firstChild);
+    expect(mainConv).toBe(document.querySelector("main [data-testid='epitaxy-virtual-transcript']"));
+    expect(sideConv).toBe(document.querySelector("#side-pane [data-testid='epitaxy-virtual-transcript']"));
+    expect(QB.conversationFor(document.getElementById("sidebar-link"))).toBe(null);
+  });
+  it("001-R18/D9: composerFor returns the message box of the same pane", () => {
+    expect(QB.composerFor(QB.conversationFor(document.getElementById("assistant-text")))).toBe(main());
+    expect(QB.composerFor(QB.conversationFor(document.getElementById("side-text")))).toBe(side());
+  });
+  it("001-R3: isInComposer is true inside either message box only", () => {
+    expect(QB.isInComposer(main().firstChild)).toBe(true);
+    expect(QB.isInComposer(side().firstChild)).toBe(true);
+    expect(QB.isInComposer(document.getElementById("side-text"))).toBe(false);
   });
 });
 

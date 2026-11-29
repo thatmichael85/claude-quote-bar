@@ -20,6 +20,27 @@
     return null;
   };
 
+  const elementOf = (node) => (node?.nodeType === 1 ? node : node?.parentElement) ?? null;
+
+  // 001-R18: the message list (main conversation or side chat) a node is in.
+  QB.conversationFor = (node) => elementOf(node)?.closest(CONVERSATION) ?? null;
+
+  QB.isInComposer = (node) => !!elementOf(node)?.closest(COMPOSERS.join(","));
+
+  // 001-D9: the message box of the same pane — the nearest ancestor of the message list that holds a
+  // message box, stopping before an ancestor that also holds another pane's message list.
+  QB.composerFor = (conv) => {
+    for (let a = conv?.parentElement; a; a = a.parentElement) {
+      const others = Array.from(a.querySelectorAll(CONVERSATION)).some((c) => c !== conv && !conv.contains(c));
+      if (others) return null;
+      for (const sel of COMPOSERS) {
+        const box = Array.from(a.querySelectorAll(sel)).find((b) => !conv.contains(b));
+        if (box) return box;
+      }
+    }
+    return null;
+  };
+
   const isTextarea = (el) => el instanceof HTMLTextAreaElement;
 
   // One line per editor paragraph (ProseMirror keeps a <p> per line; an empty one holds a <br>).

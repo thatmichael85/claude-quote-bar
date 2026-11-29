@@ -13,7 +13,7 @@
     bottom: Math.min(viewport.y + viewport.height, conversationRect.bottom) - margin,
   });
 
-  QB.computePlacement = ({ rects, menuSize, area, preferred = "above", gap = 10 }) => {
+  QB.computePlacement = ({ rects, menuSize, area, preferred = "below", gap = 10 }) => {
     const visible = Array.from(rects).filter((r) => r.width > 0 && r.bottom > area.top && r.top < area.bottom);
     if (!visible.length || area.bottom <= area.top) return null;
     const first = visible[0];
@@ -23,7 +23,9 @@
     const tryAbove = () => (first.top - h - gap >= area.top ? { side: "above", top: first.top - h - gap, anchor: first } : null);
     const tryBelow = () => (last.bottom + gap + h <= area.bottom ? { side: "below", top: last.bottom + gap, anchor: last } : null);
     const order = preferred === "below" ? [tryBelow, tryAbove] : [tryAbove, tryBelow];
-    const pick = order[0]() || order[1]() || { side: "pinned", top: area.top, anchor: first };
+    const pinned =
+      preferred === "below" ? { side: "pinned", top: area.bottom - h, anchor: last } : { side: "pinned", top: area.top, anchor: first };
+    const pick = order[0]() || order[1]() || pinned;
 
     const top = clamp(pick.top, area.top, Math.max(area.top, area.bottom - h));
     const centre = pick.anchor.left + pick.anchor.width / 2;

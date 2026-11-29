@@ -38,6 +38,18 @@ describe("computePlacement", () => {
   });
 });
 
+describe("computePlacement, below preferred (001-D3)", () => {
+  it("001-R10: below the selection by default", () => {
+    expect(QB.computePlacement({ rects: [r(300, 300, 100, 20)], menuSize, area, gap: 10 })).toMatchObject({ side: "below", top: 330 });
+  });
+  it("001-R10: above when there is no room below", () => {
+    expect(place([r(300, 500, 100, 20)], "below")).toMatchObject({ side: "above", top: 310 });
+  });
+  it("001-R10: pinned to the bottom edge when neither side fits", () => {
+    expect(place([r(300, 130, 100, 20), r(300, 560, 100, 20)], "below")).toMatchObject({ side: "pinned", top: 412 });
+  });
+});
+
 describe("visibleArea", () => {
   it("001-R10: intersects the viewport with the conversation vertically, 8px margin", () => {
     expect(

@@ -40,7 +40,9 @@ beforeEach(() => {
   vi.stubGlobal("DataTransfer", FakeDataTransfer);
   vi.stubGlobal("ClipboardEvent", FakeClipboardEvent);
   Range.prototype.getClientRects = () => [rect];
-  QB.findConversation(document).getBoundingClientRect = () => ({ top: 100, bottom: 600, left: 0, right: 1000 });
+  document.querySelectorAll('[data-testid="epitaxy-virtual-transcript"]').forEach((c) => {
+    c.getBoundingClientRect = () => ({ top: 100, bottom: 600, left: 0, right: 1000 });
+  });
   box = QB.findComposer(document);
   ctl = QB.start(window);
 });
@@ -172,5 +174,21 @@ describe("running actions", () => {
     row.click();
     await tick(20);
     expect(seen).toHaveLength(1);
+  });
+  it("001-R18: text from the side chat is quoted into the side chat's message box", async () => {
+    const sideBox = document.querySelector("#side-pane [data-message-box]");
+    const sideSeen = emulateEditorPaste(sideBox);
+    const mainSeen = emulateEditorPaste(box);
+    await selectAndRelease(textOf("side-text"), 0, textOf("side-text"), 11);
+    expect(isOpen()).toBe(true);
+    key("a");
+    await tick(20);
+    expect(QB.readComposerText(sideBox)).toBe("> Placeholder\n\nI accept this.");
+    expect(sideSeen).toHaveLength(1);
+    expect(mainSeen).toHaveLength(0);
+  });
+  it("001-R18/R3: a selection spanning both panes does not open the menu", async () => {
+    await selectAndRelease(textOf("assistant-text"), 0, textOf("side-text"), 5);
+    expect(isOpen()).toBe(false);
   });
 });

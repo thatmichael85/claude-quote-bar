@@ -17,6 +17,7 @@
     };
 
     let selectedText = "";
+    let selectedConv = null;
     const menu = QB.createMenu({ onAction: (id) => run(id) });
 
     const isEditable = (el) =>
@@ -34,14 +35,14 @@
       const text = sel.toString();
       if (!text.trim()) return null;
       const range = sel.getRangeAt(0);
-      const conv = QB.findConversation(doc);
-      if (!conv) return null;
       const { startContainer: a, endContainer: b } = range;
-      if (!a.isConnected || !b.isConnected || !conv.contains(a)) return null;
-      // A triple-click on the last paragraph ends at offset 0 of the block after the conversation.
-      if (!conv.contains(b) && range.endOffset !== 0) return null;
-      const box = QB.findComposer(doc);
-      if (box && (box.contains(a) || box.contains(b))) return null;
+      if (!a.isConnected || !b.isConnected) return null;
+      const conv = QB.conversationFor(a); // main conversation or side chat (001-R18)
+      if (!conv) return null;
+      // A triple-click on the last paragraph ends at offset 0 of the block after the message list;
+      // anything else that leaves this list (another pane, the sidebar) doesn't count.
+      if (!conv.contains(b) && (range.endOffset !== 0 || QB.conversationFor(b))) return null;
+      if (QB.isInComposer(a) || QB.isInComposer(b)) return null;
       return { range, text, conv };
     }
 
@@ -58,6 +59,7 @@
         const q = qualifyingSelection();
         if (!q) return menu.hide();
         selectedText = q.text;
+        selectedConv = q.conv;
         const area = QB.visibleArea({ viewport: viewport(), conversationRect: q.conv.getBoundingClientRect() });
         const maxWidth = Math.max(120, area.right - area.left);
         const menuSize = menu.measure(maxWidth);
@@ -85,7 +87,7 @@
 
     async function insertOrCopy(id) {
       const block = QB.buildBlock(id, selectedText);
-      const box = QB.findComposer(doc);
+      const box = selectedConv?.isConnected ? QB.composerFor(selectedConv) : null;
       let ok = false;
       if (box) {
         try {
