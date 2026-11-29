@@ -4,6 +4,10 @@ A personal Chrome extension for claude.ai chats and claude.ai/code. In a chat or
 conversation and a small menu appears. Pick an action and the text is quoted into the message box
 with a preset line under it, cursor ready to type. Nothing is ever sent for you.
 
+![Highlight a sentence, click Explain; highlight another, press A: both quotes land in the message box](docs/screenshots/demo.gif)
+
+<sub>The real extension on a stand-in chat page (recorded with Playwright, since claude.ai itself needs a login).</sub>
+
 | Action | Key | Text under the quote |
 |---|---|---|
 | Reply | R | *(nothing)* |
@@ -13,7 +17,25 @@ with a preset line under it, cursor ready to type. Nothing is ever sent for you.
 | Reject | X | I reject this. |
 | Disagree | D | I disagree with this because … |
 
-Esc closes the menu. Behaviour is defined in [`.llms/specs/001-quote-bar.md`](.llms/specs/001-quote-bar.md).
+Esc closes the menu. Behaviour is defined in [`.llms/specs/001-quote-bar.md`](.llms/specs/001-quote-bar.md)
+and [`.llms/specs/002-chat-pages.md`](.llms/specs/002-chat-pages.md).
+
+## How it looks
+
+**Highlight text and the menu appears.** It matches the page's theme.
+
+| Light | Dark |
+|---|---|
+| ![Menu under a highlighted sentence, light theme](docs/screenshots/1-menu-light.png) | ![Menu under a highlighted sentence, dark theme](docs/screenshots/1-menu-dark.png) |
+
+**Pick an action (here Disagree, key D).** The text is quoted into the message box with the preset
+line under it, and the cursor waits at the end. Nothing is sent.
+
+![Quote and "I disagree with this because" in the message box](docs/screenshots/2-inserted-dark.png)
+
+**Near the message box, the menu moves above the text** so it never covers the box.
+
+![Menu shown above a highlighted sentence near the message box](docs/screenshots/3-flips-above-dark.png)
 
 ## Install
 
