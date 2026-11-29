@@ -147,5 +147,5 @@
     if (teardown) teardown();
   };
 
-  if (globalThis.chrome?.runtime?.id) QB._ctl = QB.start(window);
+  if (globalThis.chrome?.runtime?.id) QB.start(window);
 })();
