@@ -1,0 +1,35 @@
+<!-- Trimmed, anonymised structure of a claude.ai/code session page (captured 2026-11-29).
+     Only the hooks the extension relies on are kept; all text and ids are placeholders. -->
+<nav aria-label="Sessions">
+  <a id="sidebar-link" href="/code/session_01ExampleOtherSession" data-row-main-button=""><span>Other session title</span></a>
+</nav>
+<main>
+  <div data-testid="epitaxy-virtual-transcript" data-autoscroll-container="true" style="overflow-y: auto; height: 500px;">
+    <div role="feed" aria-label="Chat messages">
+      <div data-testid="transcript-rows">
+        <div data-testid="transcript-row" data-index="0">
+          <div role="article" aria-label="Message 1">
+            <div data-cds="UserMessage">
+              <div data-testid="user-message"><p id="user-text" class="text-prose whitespace-pre-wrap">Placeholder question from the user.</p></div>
+            </div>
+          </div>
+        </div>
+        <div data-testid="transcript-row" data-index="1">
+          <div role="article" aria-label="Message 2">
+            <div data-cds="AssistantMessage" data-testid="assistant-message" data-is-streaming="false">
+              <div data-cds="Prose" class="prose">
+                <p id="assistant-text">Placeholder first paragraph of the answer.</p>
+                <pre><code id="assistant-code">const placeholder = 1;
+return placeholder;</code></pre>
+                <p>Placeholder second paragraph of the answer.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="composer-box">
+    <div contenteditable="true" role="textbox" aria-multiline="true" data-cds="Editor" data-testid="code-prompt-input" data-message-box="" aria-label="Prompt" class="tiptap ProseMirror" tabindex="0" style="white-space: break-spaces;"><p class="is-empty is-editor-empty"><br class="ProseMirror-trailingBreak"></p></div>
+  </div>
+</main>

@@ -101,3 +101,19 @@ ready to type. Nothing is ever sent automatically.
 - **OQ3 (to verify on the real page):** how to identify the conversation area reliably, so the
   sidebar, header and message box are excluded (001-R3). Tool-call output and code blocks inside the
   conversation count as conversation and are quotable.
+
+**Answers (read from the live page, 2026-11-29):**
+- **OQ1:** Session pages are `https://claude.ai/code/session_<id>` (id is letters and digits, e.g.
+  `session_01AkxUtp…`). The home page is `https://claude.ai/code`; other sub-pages seen:
+  `/code/artifacts`. Match: `^https://claude\.ai/code/session_[A-Za-z0-9]+(?:[/?#]|$)`.
+- **OQ2:** The message box is a Tiptap/ProseMirror rich editor:
+  `div[contenteditable="true"][data-testid="code-prompt-input"]` (also `role="textbox"`,
+  `aria-label="Prompt"`, classes `tiptap ProseMirror`); an empty box holds one empty `<p>`. Not a
+  `textarea`. Which insertion method the editor accepts could **not** be tested here: the browser
+  bridge cannot run scripts on claude.ai (its JavaScript evaluation returns nothing on this site).
+  It is checked in the hands-on test instead (plan Task 6).
+- **OQ3:** The conversation is the scroll container `[data-testid="epitaxy-virtual-transcript"]`,
+  which holds `role="feed"` (`aria-label="Chat messages"`) with one `role="article"` per message;
+  `[data-testid="user-message"]` / `[data-testid="assistant-message"]` mark each side
+  (`data-is-streaming` on the assistant one). The list is virtualised: messages scrolled far away are
+  removed from the page. Theme: `<html data-mode="light|dark">`.
