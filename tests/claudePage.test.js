@@ -38,6 +38,11 @@ describe("finding page parts", () => {
     expect(box?.getAttribute("data-testid")).toBe("code-prompt-input");
     expect(conv.contains(box)).toBe(false);
   });
+  it("002-R3: on code pages the bounds are still the conversation's own box", () => {
+    const conv = QB.findConversation(document);
+    conv.getBoundingClientRect = () => ({ top: 100, bottom: 600, left: 0, right: 1000 });
+    expect(QB.boundsFor(conv)).toEqual({ top: 100, bottom: 600 });
+  });
   it("001-R14: returns null when the message box is gone", () => {
     document.querySelectorAll("[data-message-box]").forEach((n) => n.remove());
     expect(QB.findComposer(document)).toBe(null);

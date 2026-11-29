@@ -1,14 +1,22 @@
 "use strict";
-// The ONLY file that knows how claude.ai/code pages are built (001-R17).
+// The ONLY file that knows how claude.ai pages are built (001-R17, 002-R4): code sessions and chats.
 // Hooks were read from the live page on 2026-11-29; see spec 001, "Answers".
 (() => {
   const QB = (globalThis.QuoteBar ??= {});
 
   const SESSION_URL = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+(?:[/?#]|$)/;
+  // 002-R1: claude.ai chat pages, read from the live page 2026-11-29 (spec 002, "Answers").
+  const CHAT_URL = /^https:\/\/claude\.ai\/chat\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:[/?#]|$)/i;
   const CONVERSATION = '[data-testid="epitaxy-virtual-transcript"]';
-  const COMPOSERS = ['[data-testid="code-prompt-input"]', '[data-message-box][contenteditable="true"]'];
+  const CHAT_LIST = '[role="feed"][aria-label="Chat messages"]';
+  const COMPOSERS = ['[data-testid="code-prompt-input"]', '[data-testid="chat-input"]', '[data-message-box][contenteditable="true"]'];
+  // 002-D1: on chat pages the header and the composer card float over the scroller holding the list.
+  const CHAT_SCROLLER = '[data-testid="pane-scroller"]';
+  const CHAT_HEADER = '[data-testid="chat-header"]';
+  const CHAT_COMPOSER_CARD = '[data-cds="ChatComposer"]';
 
-  QB.isSessionUrl = (href) => SESSION_URL.test(String(href));
+  // A page the menu works on: a claude.ai/code session (001-R2) or a claude.ai chat (002-R1).
+  QB.isSessionUrl = (href) => SESSION_URL.test(String(href)) || CHAT_URL.test(String(href));
 
   QB.findConversation = (doc) => doc.querySelector(CONVERSATION);
 
@@ -35,7 +43,7 @@
   QB.conversationFor = (node) => {
     const el = elementOf(node);
     if (!el || QB.isInComposer(el)) return null;
-    const list = el.closest(CONVERSATION);
+    const list = el.closest(CONVERSATION) || el.closest(CHAT_LIST); // code transcript first (002-D1)
     if (list) return list;
     const pane = sidePaneOf(el);
     if (!pane) return null;
@@ -50,6 +58,24 @@
     const pane = sidePaneOf(conv);
     const boxes = Array.from(conv.ownerDocument.querySelectorAll(COMPOSERS.join(",")));
     return boxes.find((b) => sidePaneOf(b) === pane) ?? null;
+  };
+
+  // 001-R10 / 002-R3: the vertical extent of the visible conversation, in client coordinates.
+  // Code pages: the list's own box. Chat pages: the scroller, minus the header and composer card
+  // that float over it.
+  QB.boundsFor = (conv) => {
+    const scroller = conv.matches(CHAT_LIST) ? conv.closest(CHAT_SCROLLER) : null;
+    if (!scroller) {
+      const r = conv.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
+    }
+    const r = scroller.getBoundingClientRect();
+    let { top, bottom } = r;
+    const header = scroller.querySelector(CHAT_HEADER)?.getBoundingClientRect();
+    if (header && header.bottom > top && header.bottom < bottom) top = header.bottom;
+    const card = scroller.querySelector(CHAT_COMPOSER_CARD)?.getBoundingClientRect();
+    if (card && card.top > top && card.top < bottom) bottom = card.top;
+    return { top, bottom };
   };
 
   const isTextarea = (el) => el instanceof HTMLTextAreaElement;

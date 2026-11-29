@@ -8,15 +8,18 @@
     :host { all: initial; }
     [hidden] { display: none !important; }
     .qb {
-      --bg: #151920; --fg: #f2f4f8; --muted: #9aa3b3; --hover: #2b313c; --good: #6fd49f; --bad: #ff8f86; --ring: #7d9dff;
+      --bg: rgb(255, 255, 255); --fg: #1a1a19; --muted: #6b6a66; --hover: #f0efea; --line: rgba(0,0,0,.10);
+      --good: #1c7a4b; --bad: #b3362e; --ring: #2c5bd0;
       position: relative; box-sizing: border-box; display: flex; flex-direction: column;
       min-width: 210px; padding: 4px; border-radius: 10px;
-      background: var(--bg); color: var(--fg);
+      background: var(--bg); color: var(--fg); border: 1px solid var(--line);
       font: 13.5px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
       box-shadow: 0 8px 24px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.18);
       animation: qin 120ms ease-out;
     }
-    .qb.dark { --bg: #e6e9ef; --fg: #13161b; --muted: #5a6271; --hover: #cdd3dd; --good: #1c7a4b; --bad: #b3362e; --ring: #2c5bd0; }
+    /* 002-R5: match the page: a dark page gets a dark menu, a step lighter than claude.ai's background. */
+    .qb.dark { --bg: rgb(48, 48, 46); --fg: #f2f1ec; --muted: #a3a29c; --hover: #3d3d3a; --line: rgba(255,255,255,.10);
+      --good: #6fd49f; --bad: #ff8f86; --ring: #7d9dff; }
     @keyframes qin { from { opacity: 0; transform: translateY(var(--qfrom, 4px)); } to { opacity: 1; transform: none; } }
     .rows { display: flex; flex-direction: column; }
     button {

@@ -1,0 +1,45 @@
+<!-- Trimmed, anonymised structure of a claude.ai chat page (captured 2026-11-29, spec 002).
+     Only the hooks the extension relies on are kept; all text and ids are placeholders. -->
+<nav aria-label="Chats">
+  <a id="sidebar-link" href="/chat/00000000-0000-0000-0000-000000000001"><span>Other chat title</span></a>
+</nav>
+<main>
+  <div data-testid="primary-pane">
+    <div data-testid="pane-scroller" style="overflow-y: auto;">
+      <div data-testid="bardhub-claudechat-root" data-conv-id="00000000-0000-0000-0000-000000000000">
+        <div data-fc-chat-column="">
+          <div data-testid="chat-header" class="absolute top-0"><h2><button type="button"><span id="title-text">Placeholder title</span></button></h2></div>
+          <div role="feed" aria-label="Chat messages">
+            <div data-testid="transcript-sizer">
+              <div data-testid="transcript-row" data-index="0">
+                <div role="article" aria-label="Message 1 of 2">
+                  <div data-testid="user-message"><p id="user-text" class="whitespace-pre-wrap">Placeholder question.</p></div>
+                </div>
+              </div>
+              <div data-testid="transcript-row" data-index="1">
+                <div role="article" aria-label="Message 2 of 2">
+                  <div data-cds="AssistantMessage" data-testid="assistant-message" data-is-streaming="false">
+                    <div data-cds="Prose" class="prose"><p id="assistant-text">Placeholder answer paragraph.</p></div>
+                    <!-- Message actions row: class select-none on the live page (user-select: none). -->
+                    <div data-testid="message-actions" role="toolbar" aria-label="Message actions" style="user-select: none;">
+                      <button type="button" aria-label="Copy"><span></span></button><span id="actions-time">2 hours ago</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <fieldset data-perf-region="composer">
+            <div data-composer-card-holder="">
+              <div data-cds="ChatComposer" data-form="reply">
+                <div data-cds-part="composer-card">
+                  <div contenteditable="true" role="textbox" data-cds="Editor" data-testid="chat-input" aria-label="Write your prompt to Claude" class="tiptap ProseMirror" tabindex="0"><p class="is-empty is-editor-empty"><br class="ProseMirror-trailingBreak"></p></div>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

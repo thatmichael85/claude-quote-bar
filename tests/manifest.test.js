@@ -18,3 +18,9 @@ it("001-R16: every listed script exists", () => {
     expect(existsSync(new URL(`../${f}`, import.meta.url)), f).toBe(true);
   }
 });
+
+it("versioning: manifest and package.json carry the same semver version", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(pkg.version).toBe(manifest.version);
+});

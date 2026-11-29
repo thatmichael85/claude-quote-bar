@@ -1,5 +1,5 @@
 "use strict";
-// Wiring: watches selections on claude.ai/code session pages, places the menu and runs actions.
+// Wiring: watches selections on claude.ai/code session pages and chat pages, places the menu and runs actions.
 (() => {
   const QB = (globalThis.QuoteBar ??= {});
   const NOTE = "Couldn't find the message box. Quote copied to clipboard.";
@@ -46,6 +46,35 @@
       return { range, text, conv };
     }
 
+    // 001-R10: the boxes of the selected text itself. A range's own getClientRects also returns the
+    // border boxes of every element it wholly contains, so a triple-click (which runs on to the start
+    // of the next block) would anchor the menu on full-width blocks and on rows the page marks
+    // unselectable, such as a message's action buttons.
+    function textRects(range) {
+      const root = range.commonAncestorContainer;
+      if (root.nodeType === 3) return Array.from(range.getClientRects());
+      const unselectable = new Map();
+      const isUnselectable = (el) => {
+        if (!el || el === root.parentElement) return false;
+        if (!unselectable.has(el)) {
+          const us = win.getComputedStyle(el).userSelect;
+          unselectable.set(el, us === "none" || isUnselectable(el.parentElement));
+        }
+        return unselectable.get(el);
+      };
+      const rects = [];
+      const walker = doc.createTreeWalker(root, win.NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.data.trim() || !range.intersectsNode(n) || isUnselectable(n.parentElement)) continue;
+        const r = doc.createRange();
+        r.selectNodeContents(n);
+        if (n === range.startContainer) r.setStart(n, range.startOffset);
+        if (n === range.endContainer) r.setEnd(n, range.endOffset);
+        if (!r.collapsed) rects.push(...r.getClientRects());
+      }
+      return rects.length ? rects : Array.from(range.getClientRects());
+    }
+
     function viewport() {
       const vv = win.visualViewport;
       return vv
@@ -60,10 +89,10 @@
         if (!q) return menu.hide();
         selectedText = q.text;
         selectedConv = q.conv;
-        const area = QB.visibleArea({ viewport: viewport(), conversationRect: q.conv.getBoundingClientRect() });
+        const area = QB.visibleArea({ viewport: viewport(), conversationRect: QB.boundsFor(q.conv) });
         const maxWidth = Math.max(120, area.right - area.left);
         const menuSize = menu.measure(maxWidth);
-        const p = QB.computePlacement({ rects: q.range.getClientRects(), menuSize, area });
+        const p = QB.computePlacement({ rects: textRects(q.range), menuSize, area });
         if (!p) return menu.hide();
         menu.show({ ...p, maxWidth, dark: QB.isDarkColor(win.getComputedStyle(doc.body).backgroundColor) });
       } catch {

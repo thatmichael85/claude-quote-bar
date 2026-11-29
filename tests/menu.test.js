@@ -60,6 +60,12 @@ describe("createMenu", () => {
     menu.show({ left: 0, top: 0, side: "above", caretX: 20, maxWidth: 300, dark: false });
     expect(menu.el.classList.contains("dark")).toBe(false);
   });
+  it("002-R5: the menu matches the page theme (dark page → dark menu, light page → light menu)", () => {
+    const css = menu.root.querySelector("style").textContent;
+    const bgOf = (selector) => css.match(new RegExp(`${selector.replace(/\./g, "\\.")}\\s*\\{[^}]*--bg:\\s*([^;]+);`))[1];
+    expect(QB.isDarkColor(bgOf(".qb.dark"))).toBe(true);
+    expect(QB.isDarkColor(bgOf(".qb"))).toBe(false);
+  });
   it("001-R14: a note replaces the rows, then the menu hides by itself", () => {
     vi.useFakeTimers();
     menu.show({ left: 0, top: 0, side: "above", caretX: 20, maxWidth: 300, dark: false });
