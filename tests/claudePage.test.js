@@ -45,14 +45,16 @@ describe("finding page parts", () => {
 });
 
 describe("panes (side chat)", () => {
-  const side = () => document.querySelector("#side-pane [data-message-box]");
-  const main = () => document.querySelector('[data-testid="code-prompt-input"]');
-  it("001-R18: conversationFor finds the message list a node is in", () => {
+  const side = () => document.querySelector('[aria-label="Side chat prompt"]');
+  const main = () => document.querySelector('[data-testid="code-prompt-input"][aria-label="Prompt"]');
+  it("001-R18: conversationFor finds the main list and the side chat's messages area", () => {
     const mainConv = QB.conversationFor(document.getElementById("assistant-text").firstChild);
     const sideConv = QB.conversationFor(document.getElementById("side-text").firstChild);
-    expect(mainConv).toBe(document.querySelector("main [data-testid='epitaxy-virtual-transcript']"));
-    expect(sideConv).toBe(document.querySelector("#side-pane [data-testid='epitaxy-virtual-transcript']"));
+    expect(mainConv.getAttribute("data-testid")).toBe("epitaxy-virtual-transcript");
+    expect(sideConv.contains(document.getElementById("side-text"))).toBe(true);
+    expect(sideConv.contains(side())).toBe(false);
     expect(QB.conversationFor(document.getElementById("sidebar-link"))).toBe(null);
+    expect(QB.conversationFor(side().firstChild)).toBe(null);
   });
   it("001-R18/D9: composerFor returns the message box of the same pane", () => {
     expect(QB.composerFor(QB.conversationFor(document.getElementById("assistant-text")))).toBe(main());

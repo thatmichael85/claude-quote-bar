@@ -76,7 +76,7 @@ ready to type. Nothing is ever sent automatically.
 | 001-D5 | Keys R, E, 5, A, X, D. | Agent, accepted by Michael | First letter where free; X for Reject because R is Reply; 5 for ELI5. |
 | 001-D6 | Chrome extension, Manifest V3, plain JavaScript, loaded unpacked, own repo `~/agents_workdir/claude-quote-bar`. | Agent, accepted by Michael | No build step, no extra extensions, access to claude.ai only. Rejected: Tampermonkey userscript (needs a second extension with access to every site); publishing to the Web Store (not needed for one user). |
 | 001-D7 | Selected code is quoted line by line with `> ` like any other text, not wrapped in a code fence. | Agent, accepted by Michael | Matches the mockup; keeps the formatter simple. Revisit if quoted code reads badly in practice. |
-| 001-D9 | The message box for a selection is found by walking up from that selection's message list to the nearest ancestor that contains a message box. | Agent | Works for any number of panes without knowing the side chat's own hooks, which couldn't be read (the bridge can't open it). Rejected: hard-coding side-chat selectors. |
+| 001-D9 | Panes are told apart by the side chat's own container (`[data-side-session-pane]`): text inside it is side chat text and goes into the box inside it; any other conversation text goes into the box outside it. Inside the side pane, the messages area is its child that doesn't hold the box. | Agent | Read from the live page (Michael pasted the side chat's HTML): both boxes share `data-testid="code-prompt-input"`, the side chat's messages area has no transcript test id, and the side chat sits beside the main list in the same container, which broke the first approach (walking up to the nearest box). |
 | 001-D8 | Clipboard fallback when the message box isn't found (001-R14). | Agent, accepted by Michael | A redesign of claude.ai shouldn't make the menu silently do nothing. |
 
 ### Constraints
@@ -119,3 +119,4 @@ ready to type. Nothing is ever sent automatically.
   `[data-testid="user-message"]` / `[data-testid="assistant-message"]` mark each side
   (`data-is-streaming` on the assistant one). The list is virtualised: messages scrolled far away are
   removed from the page. Theme: `<html data-mode="light|dark">`.
+- **Side chat (read 2026-11-29):** `div[role=region][aria-label="Side chat"]` > `div[data-side-session-pane][role=group]` > (messages area, then a block holding the side chat's own box `[data-testid="code-prompt-input"][aria-label="Side chat prompt"]`). claude.ai's own selection toolbar is `div[role=toolbar][aria-label="Selection actions"]` ("Ask in side chat", "Quote"); its Quote adds an attachment card, not text.

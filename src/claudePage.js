@@ -22,23 +22,34 @@
 
   const elementOf = (node) => (node?.nodeType === 1 ? node : node?.parentElement) ?? null;
 
-  // 001-R18: the message list (main conversation or side chat) a node is in.
-  QB.conversationFor = (node) => elementOf(node)?.closest(CONVERSATION) ?? null;
+  // The side chat pane (live page, 2026-11-29): [data-side-session-pane] holds a messages area and,
+  // in another child, its own message box (same data-testid as the main box, aria-label
+  // "Side chat prompt"). It sits beside the main conversation inside the same container.
+  const SIDE_PANE = "[data-side-session-pane]";
+  const sidePaneOf = (el) => el?.closest(SIDE_PANE) ?? null;
 
   QB.isInComposer = (node) => !!elementOf(node)?.closest(COMPOSERS.join(","));
 
-  // 001-D9: the message box of the same pane — the nearest ancestor of the message list that holds a
-  // message box, stopping before an ancestor that also holds another pane's message list.
+  // 001-R18: the message list a node is in: the main conversation's list, or the side chat's
+  // messages area (the child of the side pane that doesn't hold its message box).
+  QB.conversationFor = (node) => {
+    const el = elementOf(node);
+    if (!el || QB.isInComposer(el)) return null;
+    const list = el.closest(CONVERSATION);
+    if (list) return list;
+    const pane = sidePaneOf(el);
+    if (!pane) return null;
+    const area = Array.from(pane.children).find((c) => c.contains(el));
+    return area && !area.querySelector(COMPOSERS.join(",")) ? area : null;
+  };
+
+  // 001-D9: the message box in the same pane as the message list (side chat box for side chat text,
+  // otherwise the first box outside any side pane).
   QB.composerFor = (conv) => {
-    for (let a = conv?.parentElement; a; a = a.parentElement) {
-      const others = Array.from(a.querySelectorAll(CONVERSATION)).some((c) => c !== conv && !conv.contains(c));
-      if (others) return null;
-      for (const sel of COMPOSERS) {
-        const box = Array.from(a.querySelectorAll(sel)).find((b) => !conv.contains(b));
-        if (box) return box;
-      }
-    }
-    return null;
+    if (!conv?.isConnected) return null;
+    const pane = sidePaneOf(conv);
+    const boxes = Array.from(conv.ownerDocument.querySelectorAll(COMPOSERS.join(",")));
+    return boxes.find((b) => sidePaneOf(b) === pane) ?? null;
   };
 
   const isTextarea = (el) => el instanceof HTMLTextAreaElement;

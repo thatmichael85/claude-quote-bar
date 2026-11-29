@@ -40,7 +40,7 @@ beforeEach(() => {
   vi.stubGlobal("DataTransfer", FakeDataTransfer);
   vi.stubGlobal("ClipboardEvent", FakeClipboardEvent);
   Range.prototype.getClientRects = () => [rect];
-  document.querySelectorAll('[data-testid="epitaxy-virtual-transcript"]').forEach((c) => {
+  document.querySelectorAll('[data-testid="epitaxy-virtual-transcript"], [data-side-session-pane] > div').forEach((c) => {
     c.getBoundingClientRect = () => ({ top: 100, bottom: 600, left: 0, right: 1000 });
   });
   box = QB.findComposer(document);
@@ -176,7 +176,7 @@ describe("running actions", () => {
     expect(seen).toHaveLength(1);
   });
   it("001-R18: text from the side chat is quoted into the side chat's message box", async () => {
-    const sideBox = document.querySelector("#side-pane [data-message-box]");
+    const sideBox = document.querySelector('[aria-label="Side chat prompt"]');
     const sideSeen = emulateEditorPaste(sideBox);
     const mainSeen = emulateEditorPaste(box);
     await selectAndRelease(textOf("side-text"), 0, textOf("side-text"), 11);
