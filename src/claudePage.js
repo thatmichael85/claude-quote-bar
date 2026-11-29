@@ -77,8 +77,9 @@
     el.focus();
     placeCaret(el, replaceAll);
     await nextTask(); // let the editor pick up the new selection before it handles the paste
-    paste(el, text);
-    if (landed()) return true;
+    // If the editor took the paste, trust it even when it reshaped the text: falling back now would
+    // insert the quote a second time.
+    if (paste(el, text) || landed()) return true;
 
     try {
       document.execCommand?.("insertText", false, text);

@@ -37,7 +37,9 @@
       const conv = QB.findConversation(doc);
       if (!conv) return null;
       const { startContainer: a, endContainer: b } = range;
-      if (!a.isConnected || !b.isConnected || !conv.contains(a) || !conv.contains(b)) return null;
+      if (!a.isConnected || !b.isConnected || !conv.contains(a)) return null;
+      // A triple-click on the last paragraph ends at offset 0 of the block after the conversation.
+      if (!conv.contains(b) && range.endOffset !== 0) return null;
       const box = QB.findComposer(doc);
       if (box && (box.contains(a) || box.contains(b))) return null;
       return { range, text, conv };
@@ -69,7 +71,19 @@
     const placeSoon = () => win.setTimeout(place, 0);
 
     // 001-R5..R8, R14
+    let busy = false;
     async function run(id) {
+      if (busy) return; // a quick double click must not insert twice
+      busy = true;
+      menu.hide();
+      try {
+        await insertOrCopy(id);
+      } finally {
+        busy = false;
+      }
+    }
+
+    async function insertOrCopy(id) {
       const block = QB.buildBlock(id, selectedText);
       const box = QB.findComposer(doc);
       let ok = false;
@@ -80,10 +94,7 @@
           ok = false;
         }
       }
-      if (ok) {
-        menu.hide(); // the page selection is now the caret in the message box (001-R6)
-        return;
-      }
+      if (ok) return; // the page selection is now the caret in the message box (001-R6)
       win.navigator.clipboard?.writeText(block).catch(() => {});
       menu.note(NOTE);
     }
@@ -93,8 +104,9 @@
     on(doc, "mouseup", (e) => { if (!fromMenu(e)) placeSoon(); });
     on(doc, "touchend", (e) => { if (!fromMenu(e)) placeSoon(); });
     on(doc, "keyup", (e) => { if (e.shiftKey || String(e.key).startsWith("Arrow")) placeSoon(); });
-    on(doc, "selectionchange", () => { if (menu.isOpen() && !qualifyingSelection()) menu.hide(); });
-    const follow = () => { if (menu.isOpen() || qualifyingSelection()) place(); };
+    // While the clipboard note is up, only its own timer dismisses it (001-R14).
+    on(doc, "selectionchange", () => { if (menu.isOpen() && !menu.isNoting() && !qualifyingSelection()) menu.hide(); });
+    const follow = () => { if (!menu.isNoting() && (menu.isOpen() || qualifyingSelection())) place(); };
     on(doc, "scroll", follow, { capture: true, passive: true });
     on(win, "resize", follow);
     on(win.visualViewport, "resize", follow);

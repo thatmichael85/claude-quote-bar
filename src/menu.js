@@ -93,11 +93,13 @@
     document.documentElement.appendChild(host);
 
     let noteTimer = null;
+    let noting = false;
     const menu = {
       host,
       root,
       el,
       isOpen: () => host.style.display !== "none",
+      isNoting: () => noting && host.style.display !== "none",
       measure(maxWidth) {
         host.style.visibility = "hidden";
         host.style.display = "block";
@@ -107,6 +109,7 @@
       },
       show({ left, top, side, caretX, maxWidth, dark }) {
         clearTimeout(noteTimer);
+        noting = false;
         const wasOpen = menu.isOpen() && host.style.visibility !== "hidden";
         rows.hidden = false;
         note.hidden = true;
@@ -123,6 +126,7 @@
       },
       hide() {
         clearTimeout(noteTimer);
+        noting = false;
         host.style.display = "none";
       },
       flash(id) {
@@ -132,6 +136,7 @@
         setTimeout(() => b.classList.remove("active"), 120);
       },
       note(text, ms = 3000) {
+        noting = true;
         rows.hidden = true;
         note.hidden = false;
         note.textContent = text;

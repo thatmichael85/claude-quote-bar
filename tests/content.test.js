@@ -149,4 +149,28 @@ describe("running actions", () => {
     expect(writeText).toHaveBeenCalledWith("> Placeholder\n\n");
     expect(ctl.menu.root.textContent).toContain("Couldn't find the message box. Quote copied to clipboard.");
   });
+  it("REVIEW-I2: the clipboard note stays up through selection changes and scrolling", async () => {
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: vi.fn(() => Promise.resolve()) } });
+    await selectAndRelease(textOf("assistant-text"), 0, textOf("assistant-text"), 11);
+    ctl.menu.root.querySelector('[data-id="reply"]').click(); // editor ignores the paste here
+    await tick(20);
+    expect(ctl.menu.root.textContent).toContain("Quote copied to clipboard.");
+    document.dispatchEvent(new Event("selectionchange"));
+    document.dispatchEvent(new Event("scroll"));
+    await tick();
+    expect(isOpen()).toBe(true);
+  });
+  it("REVIEW-I3: a triple-click that ends at the start of the block after the conversation still opens", async () => {
+    await selectAndRelease(textOf("assistant-text"), 0, document.getElementById("composer-box"), 0);
+    expect(isOpen()).toBe(true);
+  });
+  it("REVIEW-M4: a quick double click on a row inserts only once", async () => {
+    const seen = emulateEditorPaste(box);
+    await selectAndRelease(textOf("assistant-text"), 0, textOf("assistant-text"), 11);
+    const row = ctl.menu.root.querySelector('[data-id="accept"]');
+    row.click();
+    row.click();
+    await tick(20);
+    expect(seen).toHaveLength(1);
+  });
 });

@@ -83,6 +83,18 @@ describe("insertAtEnd (rich editor)", () => {
     expect(caret.collapsed).toBe(true);
     expect(box.lastElementChild.contains(caret.node) || caret.node === box.lastElementChild).toBe(true);
   });
+  it("REVIEW-I1: a paste the editor handled is not inserted again, even if the editor reshaped it", async () => {
+    const box = QB.findComposer(document);
+    box.addEventListener("paste", (e) => {
+      e.preventDefault();
+      box.innerHTML = "<blockquote><p>x</p></blockquote><p></p>"; // e.g. "> " turned into a blockquote
+    });
+    const execCommand = vi.fn(() => true);
+    document.execCommand = execCommand;
+    expect(await QB.insertAtEnd(box, "> x\n\n")).toBe(true);
+    expect(execCommand).not.toHaveBeenCalled();
+    delete document.execCommand;
+  });
   it("001-R14: returns false when the editor ignores the paste and no fallback works", async () => {
     const box = QB.findComposer(document);
     expect(await QB.insertAtEnd(box, "> x\n\n")).toBe(false);
